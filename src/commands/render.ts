@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import { dirname, join, resolve } from "node:path";
 import { compileWorkspace, Provenance } from "@pactia/pactiac";
 import { readProductIr, type ProductIr } from "../render/ir-model.js";
-import { RenderTarget, renderFiles, type RenderedFile } from "../render/render-targets.js";
+import { INSTRUCTION_TARGETS, RenderTarget, renderFiles, type RenderedFile } from "../render/render-targets.js";
 import { installLockedPackages } from "../resolve/lock-resolver.js";
 import { ensureVendoredPackages } from "../vendor/ensure-vendored.js";
 import { findWorkspaceRoot } from "../workspace/find-workspace.js";
@@ -37,11 +37,11 @@ export const ALL_TARGETS: readonly RenderTarget[] = Object.values(RenderTarget);
 export function parseRenderTargets(value: string | undefined): readonly RenderTarget[] {
   if (value === undefined) return [RenderTarget.Agents];
   const names = value.split(",").map((part) => part.trim()).filter(Boolean);
-  if (names.includes("all")) return ALL_TARGETS;
+  if (names.includes("all")) return INSTRUCTION_TARGETS;
   const known = new Set<string>(ALL_TARGETS);
   const unknown = names.filter((name) => !known.has(name));
   if (unknown.length > 0) {
-    throw new RenderError(`Unknown render target '${unknown.join(", ")}'. Use ${ALL_TARGETS.join(", ")} or all.`);
+    throw new RenderError(`Unknown render target '${unknown.join(", ")}'. Use ${ALL_TARGETS.join(", ")} or all (the four instruction formats).`);
   }
 
   return names as RenderTarget[];

@@ -8,6 +8,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- **`pactia check --openapi <file>`**: conformance v0. Compares the contract's routed `@api` operations with an implementation's OpenAPI document (JSON or YAML): missing operations and schema mismatches are errors; undeclared operations and missing schemas are warnings. Exits 1 on errors.
+- **`pactia render --target openapi`** writes `openapi.json` (OpenAPI 3.1): routed operations, entity and enum schemas, and `x-pactia-*` extensions for roles, errors, macros and source.
 - **`pactia mcp`**: a read-only stdio MCP server over the compiled IR. Tools: `get_product_rules`, `get_module_rules`, `get_service`, `find_api` (includes the guidance of the macros that shaped the operation) and `list_provenance`. The product recompiles per call.
 - **`pactia render`** writes agent instructions from the compiled IR:
   - Targets: `AGENTS.md`, `CLAUDE.md`, Cursor rules (`.cursor/rules/*.mdc`) and Copilot instructions (`.github/copilot-instructions.md`, plus path-scoped `.github/instructions/*.instructions.md`).

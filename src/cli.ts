@@ -20,6 +20,7 @@ import { runInfo } from "./commands/info.js";
 import { runVendor } from "./commands/vendor.js";
 import { compileProduct, parseRenderTargets, runRender } from "./commands/render.js";
 import { serveStdio } from "./mcp/server.js";
+import { CheckError, FindingLevel, runCheck } from "./commands/check.js";
 import { findWorkspaceRoot } from "./workspace/find-workspace.js";
 import { resolve } from "node:path";
 
@@ -178,6 +179,16 @@ async function runCommand(args: ReturnType<typeof parseArgs>): Promise<void> {
         }
         process.stdout.write(`Finished \`${args.command}\` at ${build.outputDir}\n`);
       }
+      return;
+    }
+    case PactiaCommand.Check: {
+      if (!args.openapiPath) throw new CheckError("pactia check needs --openapi <file>");
+      const result = await runCheck({ workspaceRoot: args.workspaceRoot, openapi: args.openapiPath, offline: args.offline });
+      for (const finding of result.findings) process.stderr.write(`${finding.level}: ${finding.message}\n`);
+      const errors = result.findings.filter((f) => f.level === FindingLevel.Error).length;
+      const warnings = result.findings.length - errors;
+      process.stdout.write(`${result.checked} declared operation(s) checked: ${errors} error(s), ${warnings} warning(s)\n`);
+      if (errors > 0) process.exit(1);
       return;
     }
     case PactiaCommand.Mcp: {
