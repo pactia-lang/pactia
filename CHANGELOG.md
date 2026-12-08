@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-08
+
+### Fixed
+
+- **A path dependency can point at a folder that contains the workspace**, so a package can test itself from a subfolder (`test/smoke` with `{ path = "../.." }`). The build used to fail with `cp returned EINVAL`.
+
 ## [0.7.1] - 2026-12-08
 
 ### Fixed
