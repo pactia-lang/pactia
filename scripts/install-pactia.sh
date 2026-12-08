@@ -30,14 +30,15 @@ esac
 
 asset="pactia-${os}-${arch}"
 
+# No GitHub API call: it is rate-limited for anonymous clients (CI runners share IPs).
+# An explicit tag is used as given; "latest" follows the releases/latest redirect.
 if [[ "$version" == "latest" ]]; then
-  api="https://api.github.com/repos/${repo}/releases/latest"
+  latest_url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${repo}/releases/latest")"
+  tag="${latest_url##*/}"
 else
-  api="https://api.github.com/repos/${repo}/releases/tags/${version}"
+  tag="$version"
 fi
-
-tag="$(curl -fsSL "$api" | sed -n 's/.*"tag_name": "\([^"]*\)".*/\1/p' | head -1)"
-if [[ -z "$tag" ]]; then
+if [[ -z "$tag" || "$tag" == "latest" ]]; then
   echo "install-pactia: could not resolve release version" >&2
   exit 1
 fi

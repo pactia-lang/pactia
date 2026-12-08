@@ -12,6 +12,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- **The install script makes no GitHub API calls.** Anonymous API calls are rate-limited, and the action failed with HTTP 403 on shared CI runners. An explicit tag is used as given; `latest` follows the `releases/latest` redirect.
 - **`pactia add`, `update` and `remove` keep `pactia.toml` as written.** They rewrote the whole file and dropped comments and keys such as `kind`. Now only the dependency line changes.
 
 ### Added
