@@ -4,6 +4,20 @@ All notable package-manager changes are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Fixed
+
+- **`pactia build` writes YAML by default**, as the README already said. Use `--json` for JSON.
+- **Compiler warnings are printed as `warning:`** on success and on failure; they were lost on success and mixed into the error text on failure. A failed build lists every error on its own `error:` line.
+- **No stack traces for user errors.** Every error prints as `error: <message>` (set `PACTIA_DEBUG=1` for the stack). `pactia add` in a folder without `pactia.toml` says to run `pactia init`.
+- **Hermetic build tests.** Tests copy pactiac fixture workspaces to a temp dir and ignore `~/.pactia/packages`. They no longer depend on an untracked `../examples` folder or write into pactiac's fixtures.
+
+### Changed
+
+- `pactia init` defaults to the current directory.
+- `pactia add @scope/name` pins `^major.minor` of the resolved version (e.g. `^1.2`) instead of `^1.0`.
+
 ## [0.4.0] - 2026-06-30
 
 ### Added

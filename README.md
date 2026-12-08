@@ -10,7 +10,7 @@ Package manager for Pactia workspaces. Resolves dependencies, vendors packages, 
 ## Commands
 
 ```bash
-pactia init <dir> [--name <ProductName>]
+pactia init [<dir>] [--name <ProductName>]
 pactia add <@scope/name> [range] [-C <workspace-dir>]
 pactia install [-C <workspace-dir>]
 pactia update [<@scope/name>] [-C <workspace-dir>]
@@ -21,7 +21,7 @@ pactia outdated [-C <workspace-dir>] [--json]
 pactia clean [-C <workspace-dir>] [-o <output-dir>]
 ```
 
-`pactia add` and `pactia update` resolve semver ranges and write `pactia.lock`. `pactia install` and `pactia build` use the lock only (pinned versions, digest verify). `pactia why` explains a locked dependency chain. `pactia publish --dry-run` checks a package tree before you tag. `pactia outdated` compares lock versions against available git tags. `pactia clean` removes `.pactia/packages/` and build output.
+`pactia add` and `pactia update` resolve semver ranges and write `pactia.lock`; without an explicit range, `add` pins `^major.minor` of the version it resolved. `pactia install` and `pactia build` use the lock only (pinned versions, digest verify). `pactia why` explains a locked dependency chain. `pactia publish --dry-run` checks a package tree before you tag. `pactia outdated` compares lock versions against available git tags. `pactia clean` removes `.pactia/packages/` and build output.
 
 Default build output is **YAML** (`.yaml` files). Use `--json` to produce JSON (`.json` files). `--json` also enables structured JSON output for `build`, `why`, and `outdated` (CI-friendly). Dependencies download into `~/.pactia/packages/` and copy into `.pactia/packages/`. Configure remotes in `~/.pactia/config.toml` (see `config/config.example.toml`). Set `PACTIA_VENDOR_ROOT` for a local package index during development.
 

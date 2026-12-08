@@ -109,7 +109,9 @@ jobs:
           node dist/cli.js init "$DEMO/demo" --name DemoProduct
           node dist/cli.js add rust-stack -C "$DEMO/demo"
           node dist/cli.js build -C "$DEMO/demo" -o "$DEMO/out"
-          test -f "$DEMO/out/input/product.json"
+          test -f "$DEMO/out/input/product.yaml"
+          node dist/cli.js build -C "$DEMO/demo" -o "$DEMO/out-json" --json
+          test -f "$DEMO/out-json/input/product.json"
 
       - name: pactia add dependency
         working-directory: pactia

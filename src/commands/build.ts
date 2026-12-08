@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { compileWorkspace, parsePactiaLock } from "@pactia/pactiac";
+import { compileWorkspace, parsePactiaLock, Provenance } from "@pactia/pactiac";
+import type { ProvenanceGap } from "@pactia/pactiac";
 import { buildContextArtifacts, ContextBuildError } from "../context/build-context-artifacts.js";
 import { writeCompileOutput, OutputFormat } from "../io/write-output.js";
 import { installLockedPackages } from "../resolve/lock-resolver.js";
@@ -23,13 +24,28 @@ export interface BuildResult {
   readonly lockWritten: boolean;
   readonly contextIndexPath?: string;
   readonly contextWarnings: readonly string[];
+  /** Compiler warnings: the IR was written, but these deserve a look. */
+  readonly compileWarnings: readonly string[];
 }
 
 export class BuildError extends Error {
-  constructor(message: string) {
+  /** Compiler warnings to show alongside the errors. */
+  readonly warnings: readonly string[];
+
+  constructor(message: string, warnings: readonly string[] = []) {
     super(message);
     this.name = "BuildError";
+    this.warnings = warnings;
   }
+}
+
+/** Errors surface as NOT_DERIVABLE gaps; every other gap is a warning. */
+function gapMessages(gaps: readonly ProvenanceGap[], errors: boolean): string[] {
+  const messages = gaps
+    .filter((gap) => (gap.provenance === Provenance.NotDerivable) === errors)
+    .map((gap) => gap.message);
+
+  return [...new Set(messages)];
 }
 
 const DEFAULT_OUTPUT_DIR = "out";
@@ -68,9 +84,12 @@ export async function runBuild(options: BuildOptions = {}): Promise<BuildResult>
   }
 
   const compileResult = compileWorkspace(workspaceRoot);
+  const compileWarnings = gapMessages(compileResult.diagnostics, false);
   if (compileResult.files.size === 0) {
-    const messages = compileResult.diagnostics.map((d) => d.message).join("\n");
-    throw new BuildError(messages.length > 0 ? messages : "Compile produced no output");
+    const errors = gapMessages(compileResult.diagnostics, true);
+    // One error per line; the CLI prefixes the first with "error: ".
+    const message = errors.length > 0 ? errors.join("\nerror: ") : "Compile produced no output";
+    throw new BuildError(message, compileWarnings);
   }
 
   const outputDir = resolve(workspaceRoot, options.outputDir ?? DEFAULT_OUTPUT_DIR);
@@ -78,7 +97,7 @@ export async function runBuild(options: BuildOptions = {}): Promise<BuildResult>
     ...writeCompileOutput(
       compileResult.files,
       outputDir,
-      options.format ?? OutputFormat.Json,
+      options.format ?? OutputFormat.Yaml,
     ),
   ];
 
@@ -118,5 +137,6 @@ export async function runBuild(options: BuildOptions = {}): Promise<BuildResult>
     lockWritten: resolved.written,
     contextIndexPath,
     contextWarnings,
+    compileWarnings,
   };
 }
