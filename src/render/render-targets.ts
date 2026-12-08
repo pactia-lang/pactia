@@ -1,5 +1,6 @@
 import type { ModuleIr, ProductIr } from "./ir-model.js";
 import { renderItems } from "./render-items.js";
+import { renderOpenApi } from "./openapi.js";
 
 /** Agent instruction formats that `pactia render` can write. */
 export enum RenderTarget {
@@ -7,7 +8,17 @@ export enum RenderTarget {
   Claude = "claude",
   Cursor = "cursor",
   Copilot = "copilot",
+  /** Not an instruction file: the contract as OpenAPI 3.1, for conformance checks. */
+  OpenApi = "openapi",
 }
+
+/** The agent instruction formats; `--target all` means these. */
+export const INSTRUCTION_TARGETS: readonly RenderTarget[] = [
+  RenderTarget.Agents,
+  RenderTarget.Claude,
+  RenderTarget.Cursor,
+  RenderTarget.Copilot,
+];
 
 export interface RenderedFile {
   /** Path relative to the output root, always with `/` separators. */
@@ -93,7 +104,7 @@ interface Layout {
   readonly frontMatter?: (glob: string | undefined, description: string) => string[];
 }
 
-const LAYOUTS: Readonly<Record<RenderTarget, Layout>> = {
+const LAYOUTS: Readonly<Record<Exclude<RenderTarget, RenderTarget.OpenApi>, Layout>> = {
   [RenderTarget.Agents]: { root: "AGENTS.md", module: (m) => `${m.path}AGENTS.md` },
   [RenderTarget.Claude]: { root: "CLAUDE.md", module: (m) => `${m.path}CLAUDE.md` },
   [RenderTarget.Cursor]: {
@@ -121,6 +132,9 @@ function wrap(layout: Layout, note: string, body: string, glob: string | undefin
 
 /** Every file one target needs, in a stable order. */
 export function renderFiles(plan: RenderPlan): readonly RenderedFile[] {
+  if (plan.target === RenderTarget.OpenApi) {
+    return [{ path: "openapi.json", content: renderOpenApi(plan.product) }];
+  }
   const layout = LAYOUTS[plan.target];
   const note = generatedNote(plan.product, plan.target);
   const root: RenderedFile = {

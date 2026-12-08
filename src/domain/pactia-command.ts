@@ -18,4 +18,5 @@ export enum PactiaCommand {
   Vendor = "vendor",
   Render = "render",
   Mcp = "mcp",
+  Check = "check",
 }

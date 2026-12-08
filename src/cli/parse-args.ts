@@ -27,6 +27,7 @@ export interface CliArgs {
   readonly outputJson: boolean;
   readonly renderTarget: string | undefined;
   readonly check: boolean;
+  readonly openapiPath: string | undefined;
 }
 
 export function parseCommand(value: string): PactiaCommand | undefined {
@@ -62,6 +63,7 @@ export function parseArgs(argv: string[]): CliArgs {
   let outputJson = false;
   let renderTarget: string | undefined;
   let check = false;
+  let openapiPath: string | undefined;
 
   const positionals: string[] = [];
 
@@ -96,6 +98,9 @@ export function parseArgs(argv: string[]): CliArgs {
       i += 1;
     } else if ((arg === "--target" || arg === "-t") && optionArgs[i + 1]) {
       renderTarget = optionArgs[i + 1];
+      i += 1;
+    } else if (arg === "--openapi" && optionArgs[i + 1]) {
+      openapiPath = optionArgs[i + 1];
       i += 1;
     } else if (arg === "--check") {
       check = true;
@@ -161,6 +166,7 @@ export function parseArgs(argv: string[]): CliArgs {
     outputJson,
     renderTarget,
     check,
+    openapiPath,
   };
 }
 
@@ -171,7 +177,8 @@ export function printUsage(): void {
       "  pactia add <@scope/name> [range] [-C <workspace-dir>]\n" +
       "  pactia install [-C <workspace-dir>] [--offline]\n" +
       "  pactia update [<@scope/name>] [-C <workspace-dir>]\n" +
-      "  pactia render [--target agents|claude|cursor|copilot|all] [-C <workspace-dir>] [-o <out-dir>] [--check]\n" +
+      "  pactia render [--target agents|claude|cursor|copilot|openapi|all] [-C <workspace-dir>] [-o <out-dir>] [--check]\n" +
+      "  pactia check --openapi <impl-openapi.json|yaml> [-C <workspace-dir>]\n" +
       "  pactia mcp [-C <workspace-dir>]          (stdio MCP server over the compiled IR)\n" +
       "  pactia build [-C <workspace-dir>] [-o <output-dir>] [--no-bundle-context] [--offline]\n" +
       "  pactia why <@scope/name> [-C <workspace-dir>]\n" +

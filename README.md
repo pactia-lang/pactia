@@ -14,7 +14,8 @@ pactia init [<dir>] [--name <ProductName>]
 pactia add <@scope/name> [range] [-C <workspace-dir>]
 pactia install [-C <workspace-dir>]
 pactia update [<@scope/name>] [-C <workspace-dir>]
-pactia render [--target agents|claude|cursor|copilot|all] [-C <workspace-dir>] [-o <out-dir>] [--check]
+pactia render [--target agents|claude|cursor|copilot|openapi|all] [-C <workspace-dir>] [-o <out-dir>] [--check]
+pactia check --openapi <file> [-C <workspace-dir>]
 pactia mcp [-C <workspace-dir>]
 pactia build [-C <workspace-dir>] [-o <output-dir>] [--no-bundle-context] [--json|--format json]
 pactia why <@scope/name> [-C <workspace-dir>] [--json]
@@ -33,11 +34,31 @@ pactia clean [-C <workspace-dir>] [-o <output-dir>]
 | `claude` | `CLAUDE.md` |
 | `cursor` | `.cursor/rules/pactia.mdc` (`alwaysApply: true`) |
 | `copilot` | `.github/copilot-instructions.md` |
+| `openapi` | `openapi.json`: the contract's routed operations and data model as OpenAPI 3.1 |
+
+`all` means the four instruction targets; ask for `openapi` by name.
 
 - Use `-o <dir>` to write somewhere other than the workspace root, for example the repository root when the `.pactia` files live in a subfolder.
 - When a module's folder (e.g. `modules/orders/`) exists under that directory, the module's rules go to a scoped file instead of the root one: `modules/orders/AGENTS.md`, `.cursor/rules/pactia-orders.mdc` with `globs`, or `.github/instructions/pactia-orders.instructions.md` with `applyTo`.
 - Output depends only on the compiled IR: same sources, same bytes, no timestamps. Facts render in source order and name their origin, for example *(from #list)*.
 - `pactia render --check` writes nothing and exits 1 if any file is missing or stale. Run it in CI or a pre-commit hook.
+
+## Conformance: `pactia check`
+
+`pactia check --openapi <file>` compares the operations the contract declares (every `@api` with a method and path) against the OpenAPI document an implementation publishes, in JSON or YAML:
+
+- **error**: a declared operation is missing, or its response or request body schema differs from `@@output` / `@@input`.
+- **warning**: the implementation publishes no schema for a declared input or output, or serves an operation the contract does not declare.
+
+Routes match by shape, so `/orders/:id` and `/orders/{orderId}` are the same. Each finding names the operation, module and service. The command exits 1 on any error:
+
+```text
+error: GET /api/v1/orders/:id (get_order, module orders, service OrderService): declared but not implemented
+warning: DELETE /api/v1/orders/{id}: implemented but not declared in the contract
+3 declared operation(s) checked: 1 error(s), 1 warning(s)
+```
+
+`pactia render --target openapi` writes the contract's own view of the API, so a contract always passes against its own rendering.
 
 ## MCP server: `pactia mcp`
 

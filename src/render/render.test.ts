@@ -71,11 +71,37 @@ describe("renderItem", () => {
   });
 });
 
+describe("openapi target", () => {
+  it("emits routed operations, component schemas and x-pactia extensions", async () => {
+    const ws = isolatedWorkspace("relay");
+    try {
+      await runRender({ workspaceRoot: ws.root, outputDir: ws.outputDir, targets: [RenderTarget.OpenApi] });
+      const doc = JSON.parse(readFileSync(join(ws.outputDir, "openapi.json"), "utf8")) as {
+        openapi: string;
+        paths: Record<string, Record<string, Record<string, unknown>>>;
+        components: { schemas: Record<string, { properties?: Record<string, unknown> }> };
+      };
+
+      assert.equal(doc.openapi, "3.1.0");
+      const list = doc.paths["/api/v1/orders"]?.["get"];
+      assert.equal(list?.["operationId"], "list_orders");
+      assert.deepEqual(list?.["x-pactia-roles"], ["Operator"]);
+      assert.deepEqual(doc.components.schemas["OrderListResponse"]?.properties?.["orders"], {
+        type: "array",
+        items: { $ref: "#/components/schemas/OrderListItem" },
+      });
+    } finally {
+      ws.cleanup();
+    }
+  });
+});
+
 describe("parseRenderTargets", () => {
   it("defaults to agents, accepts lists and all, rejects unknown names", () => {
     assert.deepEqual(parseRenderTargets(undefined), [RenderTarget.Agents]);
     assert.deepEqual(parseRenderTargets("claude,cursor"), [RenderTarget.Claude, RenderTarget.Cursor]);
-    assert.equal(parseRenderTargets("all").length, 4);
+    assert.equal(parseRenderTargets("all").length, 4, "all means the instruction formats");
+    assert.deepEqual(parseRenderTargets("openapi"), [RenderTarget.OpenApi]);
     assert.throws(() => parseRenderTargets("vim"), RenderError);
   });
 });
