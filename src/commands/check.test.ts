@@ -13,11 +13,11 @@ describe("pactia check --openapi", () => {
     assert.notEqual(routeKey("GET", "/orders"), routeKey("POST", "/orders"));
   });
 
-  it("passes against the contract's own OpenAPI rendering", async () => {
+  it("passes against the contract's own OpenAPI rendering, resolving a relative path from the workspace", async () => {
     const ws = isolatedWorkspace("relay");
     try {
-      await runRender({ workspaceRoot: ws.root, outputDir: ws.outputDir, targets: [RenderTarget.OpenApi] });
-      const result = await runCheck({ workspaceRoot: ws.root, openapi: join(ws.outputDir, "openapi.json") });
+      await runRender({ workspaceRoot: ws.root, outputDir: join(ws.root, "impl"), targets: [RenderTarget.OpenApi] });
+      const result = await runCheck({ workspaceRoot: ws.root, openapi: "impl/openapi.json" });
 
       assert.equal(result.checked, 2);
       assert.deepEqual(result.findings, []);

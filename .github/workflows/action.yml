@@ -1,0 +1,55 @@
+name: Action self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  conforming:
+    name: passes on a conforming workspace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          workspace: test/action-workspace
+          openapi: impl/openapi.yaml
+
+  drifted:
+    name: fails on drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        uses: ./
+        continue-on-error: true
+        with:
+          workspace: test/action-workspace
+          openapi: impl/drifted.yaml
+      - name: Expect the drifted implementation to fail
+        if: steps.check.outcome != 'failure'
+        run: |
+          echo "::error::pactia check passed on impl/drifted.yaml; it must fail"
+          exit 1
+
+  stale:
+    name: fails on stale instructions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make AGENTS.md stale
+        run: echo "hand edit" >> test/action-workspace/AGENTS.md
+      - id: check
+        uses: ./
+        continue-on-error: true
+        with:
+          workspace: test/action-workspace
+      - name: Expect stale instructions to fail
+        if: steps.check.outcome != 'failure'
+        run: |
+          echo "::error::render --check passed on an edited AGENTS.md; it must fail"
+          exit 1

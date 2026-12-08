@@ -12,7 +12,7 @@ import { compileProduct } from "./render.js";
 
 export interface CheckOptions {
   readonly workspaceRoot?: string;
-  /** Path to the implementation's OpenAPI document (JSON or YAML). */
+  /** The implementation's OpenAPI document (JSON or YAML); relative paths start at the workspace root, like `-o`. */
   readonly openapi: string;
   readonly offline?: boolean;
 }
@@ -121,7 +121,7 @@ function checkOperation(op: ApiOperation, implementation: Json | undefined): Fin
 
 export async function runCheck(options: CheckOptions): Promise<CheckResult> {
   const workspaceRoot = options.workspaceRoot ? resolve(options.workspaceRoot) : findWorkspaceRoot();
-  const implementation = implementationOperations(readDocument(resolve(options.openapi)));
+  const implementation = implementationOperations(readDocument(resolve(workspaceRoot, options.openapi)));
   const product = await compileProduct(workspaceRoot, options.offline);
   const routed = collectOperations(product).filter((op) => op.method !== "" && op.path !== "");
   const declared = new Set(routed.map((op) => routeKey(op.method, op.path)));

@@ -24,7 +24,11 @@ import { CheckError, FindingLevel, runCheck } from "./commands/check.js";
 import { findWorkspaceRoot } from "./workspace/find-workspace.js";
 import { resolve } from "node:path";
 
+/** Set by `bun build --define` for native binaries, which ship without package.json. */
+declare const __PACTIA_VERSION__: string | undefined;
+
 function cliVersion(): string {
+  if (typeof __PACTIA_VERSION__ === "string") return __PACTIA_VERSION__;
   const envVersion = process.env["PACTIA_VERSION"];
   if (envVersion) {
     return envVersion;

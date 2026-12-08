@@ -45,7 +45,7 @@ pactia clean [-C <workspace-dir>] [-o <output-dir>]
 
 ## Conformance: `pactia check`
 
-`pactia check --openapi <file>` compares the operations the contract declares (every `@api` with a method and path) against the OpenAPI document an implementation publishes, in JSON or YAML:
+`pactia check --openapi <file>` compares the operations the contract declares (every `@api` with a method and path) against the OpenAPI document an implementation publishes, in JSON or YAML. Like `-o`, a relative path starts at the workspace root:
 
 - **error**: a declared operation is missing, or its response or request body schema differs from `@@output` / `@@input`.
 - **warning**: the implementation publishes no schema for a declared input or output, or serves an operation the contract does not declare.
@@ -66,12 +66,12 @@ The repository is also a GitHub Action. It installs a pactia release, builds the
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: pactia-lang/pactia@v0.5.0
+- uses: pactia-lang/pactia@v0.5.1
   with:
     workspace: pactia          # folder with pactia.toml (default ".")
     render-targets: agents     # empty skips the stale-instructions check
-    render-output: .           # where the rendered files are committed
-    openapi: build/openapi.json  # empty skips conformance
+    render-output: ..          # where the rendered files are committed, relative to the workspace
+    openapi: ../build/openapi.json  # relative to the workspace; empty skips conformance
 ```
 
 ## MCP server: `pactia mcp`

@@ -1,0 +1,28 @@
+# Stands in for the OpenAPI document a real service publishes. It conforms to product.pactia.
+openapi: 3.0.3
+info: { title: orders-service, version: 1.0.0 }
+paths:
+  /api/v1/orders/:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OrderList" }
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateOrderRequest" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+components:
+  schemas:
+    Order: { type: object }
+    OrderList: { type: object }
+    CreateOrderRequest: { type: object }
