@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-08
+
+### Fixed
+
+- **No empty module headings.** A module with no facts yet, such as `module core {}` from `pactia init`, rendered as a bare `## Module` heading. It is now left out until it has rules.
+
 ## [0.6.1] - 2026-12-08
 
 ### Fixed
@@ -127,7 +133,8 @@ Initial `pactia` release — `init`, `add`, `build`, lockfile vendoring, native 
 - `pactia.toml` + `pactia.lock` workspace manifests
 - Native binaries for Linux, macOS, and Windows (Bun compile, bundles pactiac)
 
-[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/pactia-lang/pactia/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/pactia-lang/pactia/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/pactia-lang/pactia/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/pactia-lang/pactia/compare/v0.5.0...v0.5.1
