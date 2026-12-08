@@ -77,10 +77,12 @@ function implementationOperations(doc: Json): Map<string, ImplementedOperation> 
   return operations;
 }
 
-function refName(content: unknown): string | undefined {
-  const schema = ((content as Json | undefined)?.["application/json"] as Json | undefined)?.["schema"] as
-    | Json
-    | undefined;
+/** The `$ref` name of a body: OpenAPI 3 nests it under `content`, Swagger 2 puts `schema` on the holder. */
+function refName(holder: unknown): string | undefined {
+  const node = (holder ?? {}) as Json;
+  const content = (node["content"] ?? {}) as Json;
+  const media = (content["application/json"] ?? Object.values(content)[0]) as Json | undefined;
+  const schema = (media !== undefined ? media["schema"] : node["schema"]) as Json | undefined;
   const ref = schema?.["$ref"];
 
   return typeof ref === "string" ? ref.split("/").at(-1) : undefined;
@@ -90,7 +92,13 @@ function successSchema(operation: Json): string | undefined {
   const responses = (operation["responses"] ?? {}) as Json;
   const success = Object.keys(responses).filter((code) => /^2\d\d$/.test(code)).sort();
 
-  return success.map((code) => refName(((responses[code] ?? {}) as Json)["content"])).find(Boolean);
+  return success.map((code) => refName(responses[code])).find(Boolean);
+}
+
+function requestSchema(operation: Json): string | undefined {
+  const parameters = Array.isArray(operation["parameters"]) ? (operation["parameters"] as Json[]) : [];
+
+  return refName(operation["requestBody"]) ?? refName(parameters.find((p) => p?.["in"] === "body"));
 }
 
 function compareSchema(where: string, what: string, declared: unknown, actual: string | undefined): Finding[] {
@@ -111,11 +119,10 @@ function checkOperation(op: ApiOperation, implementation: Json | undefined): Fin
     return [{ level: FindingLevel.Error, message: `${where}: declared but not implemented` }];
   }
   const modifiers = (op.item["modifiers"] ?? {}) as Json;
-  const request = refName(((implementation["requestBody"] ?? {}) as Json)["content"]);
 
   return [
     ...compareSchema(where, "response", modifiers["output"], successSchema(implementation)),
-    ...compareSchema(where, "request body", modifiers["input"], request),
+    ...compareSchema(where, "request body", modifiers["input"], requestSchema(implementation)),
   ];
 }
 
