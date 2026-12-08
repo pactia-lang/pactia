@@ -6,6 +6,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-08
+
+### Fixed
+
+- **Native binaries print their real version.** `pactia --version` printed `0.0.0` because the binary ships without `package.json`; the version is now embedded at build time and the smoke test checks it.
+- **`pactia check --openapi` resolves a relative path from the workspace root**, like `-o`.
+
+### Added
+
+- **Action self-test** workflow: the action must pass on a conforming workspace and fail on drift and on stale instructions.
+
 ## [0.5.0] - 2026-12-08
 
 ### Added
@@ -97,7 +108,8 @@ Initial `pactia` release — `init`, `add`, `build`, lockfile vendoring, native 
 - `pactia.toml` + `pactia.lock` workspace manifests
 - Native binaries for Linux, macOS, and Windows (Bun compile, bundles pactiac)
 
-[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/pactia-lang/pactia/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/pactia-lang/pactia/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/pactia-lang/pactia/compare/v0.2.0...v0.4.0
 [0.2.0]: https://github.com/pactia-lang/pactia/compare/v0.1.0...v0.2.0

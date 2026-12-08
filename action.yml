@@ -16,10 +16,10 @@ inputs:
     description: Instruction targets that must be up to date (agents, claude, cursor, copilot, all). Empty skips the check.
     default: agents
   render-output:
-    description: Folder the rendered instructions live in. Defaults to the workspace.
+    description: Folder the rendered instructions live in, relative to the workspace. Defaults to the workspace.
     default: ""
   openapi:
-    description: Path to the implementation's OpenAPI document (JSON or YAML). Empty skips conformance.
+    description: The implementation's OpenAPI document (JSON or YAML), relative to the workspace. Empty skips conformance.
     default: ""
 
 runs:
@@ -58,4 +58,7 @@ runs:
       env:
         WORKSPACE: ${{ inputs.workspace }}
         OPENAPI: ${{ inputs.openapi }}
-      run: pactia check --openapi "$OPENAPI" -C "$WORKSPACE"
+      run: |
+        # Absolute, so every pactia version reads the same file: relative paths start at the workspace.
+        document="$(cd "$WORKSPACE" && realpath -m "$OPENAPI")"
+        pactia check --openapi "$document" -C "$WORKSPACE"

@@ -1,0 +1,46 @@
+pactia 1.0
+
+import @pactia/kernel;
+
+product ActionDemo {
+  > Self-test workspace for the pactia GitHub Action.
+  > Changing this contract means re-running pactia render and committing the result.
+
+  module orders {
+    model orders_model {
+      @entity Order {
+        @@pk
+        id: uuid,
+        sku: string,
+        quantity: int,
+      }
+
+      @entity CreateOrderRequest {
+        sku: string,
+        quantity: int,
+      }
+
+      @entity OrderList {
+        orders: Order[],
+      }
+    }
+
+    service OrderService {
+      @auth { roles: [Operator] }
+
+      @@output OrderList
+      @api list_orders {
+        method: GET,
+        path: "/api/v1/orders",
+        > Newest first.
+      }
+
+      @@input CreateOrderRequest
+      @@output Order
+      @api create_order {
+        method: POST,
+        path: "/api/v1/orders",
+      }
+    }
+  }
+}

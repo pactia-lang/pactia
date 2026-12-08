@@ -28,6 +28,14 @@ fi
 
 export PACTIA_VENDOR_ROOT="$vendor_root"
 
+# The binary ships without package.json; the version is embedded at build time.
+expected_version="pactia $(node -p "require('./package.json').version")"
+actual_version="$("$binary" --version)"
+if [[ "$actual_version" != "$expected_version" ]]; then
+  echo "smoke-binary: --version printed '$actual_version', expected '$expected_version'" >&2
+  exit 1
+fi
+
 # Default output is YAML; --json switches to JSON.
 "$binary" build -C "$website_workspace" -o "$out_dir"
 test -f "$out_dir/input/product.yaml"

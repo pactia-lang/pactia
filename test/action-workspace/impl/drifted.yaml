@@ -1,0 +1,15 @@
+# A service that drifted from product.pactia: create_order is gone and list_orders returns the wrong type.
+openapi: 3.0.3
+info: { title: orders-service, version: 1.0.0 }
+paths:
+  /api/v1/orders:
+    get:
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+components:
+  schemas:
+    Order: { type: object }
