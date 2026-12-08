@@ -51,7 +51,7 @@ describe("dependencyChainToTarget", () => {
       assert.deepEqual(chain, ["@pactia/rust-stack", "@pactia/kernel"]);
       assert.match(
         formatWhyChain(graph, chain!),
-        /@pactia\/kernel 1\.0\.0/,
+        /@pactia\/kernel 1\.2\.0/,
       );
       assert.match(formatWhyChain(graph, chain!), /demo \(workspace\)/);
     } finally {
