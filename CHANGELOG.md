@@ -6,6 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-08
+
+### Changed
+
+- **Build errors and warnings end with a fix hint.** A misspelled tag, macro or field names the closest declared one: `Unknown tag '@auht'. Did you mean '@auth'?`, `@api is missing required field 'method'. Is 'methd' meant to be 'method'?`. Unused imports say to remove them.
+
+### Fixed
+
+- **One macro mistake is one error.** A macro call with the wrong arguments, the wrong placement, or an unknown name used to print the same error 64 times, followed by `Macro expansion did not reach a fixed point`. An unknown tag no longer also reports each of its fields.
+
 ## [0.7.2] - 2026-12-08
 
 ### Fixed
