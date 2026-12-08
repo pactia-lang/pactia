@@ -1,5 +1,5 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { parsePackageToml } from "@pactia/pactiac";
 import { packageDirName } from "../domain/package-coordinate.js";
 import { ResolveError, ResolveErrorCode } from "../domain/resolve-error.js";
@@ -41,6 +41,16 @@ function readPathPackage(workspaceRoot: string, coordinate: string, path: string
   return { dir, version: manifest.version };
 }
 
+function copyPackage(from: string, to: string, workspaceRoot: string): void {
+  mkdirSync(to, { recursive: true });
+  for (const entry of readdirSync(from, { withFileTypes: true })) {
+    const path = join(from, entry.name);
+    if (NOT_COPIED.has(entry.name) || path === workspaceRoot) continue;
+    if (entry.isDirectory()) copyPackage(path, join(to, entry.name), workspaceRoot);
+    else cpSync(path, join(to, entry.name));
+  }
+}
+
 export function syncPathDependencies(
   workspaceRoot: string,
   paths: ReadonlyMap<string, string>,
@@ -50,8 +60,7 @@ export function syncPathDependencies(
     const source = readPathPackage(workspaceRoot, coordinate, path);
     const dest = join(workspaceVendorDir(workspaceRoot), packageDirName(coordinate, source.version));
     rmSync(dest, { recursive: true, force: true });
-    mkdirSync(dest, { recursive: true });
-    cpSync(source.dir, dest, { recursive: true, filter: (src) => !NOT_COPIED.has(basename(src)) });
+    copyPackage(source.dir, dest, resolve(workspaceRoot));
     synced.set(coordinate, { coordinate, version: source.version, dir: dest });
   }
 
