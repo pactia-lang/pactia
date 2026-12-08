@@ -1,0 +1,61 @@
+name: Pactia check
+description: Build a Pactia workspace, fail on stale agent instructions, and check an implementation against the contract.
+author: pactia-lang
+branding:
+  icon: check-square
+  color: gray-dark
+
+inputs:
+  version:
+    description: pactia release tag to install, e.g. v0.5.0, or "latest".
+    default: latest
+  workspace:
+    description: Folder that holds pactia.toml.
+    default: "."
+  render-targets:
+    description: Instruction targets that must be up to date (agents, claude, cursor, copilot, all). Empty skips the check.
+    default: agents
+  render-output:
+    description: Folder the rendered instructions live in. Defaults to the workspace.
+    default: ""
+  openapi:
+    description: Path to the implementation's OpenAPI document (JSON or YAML). Empty skips conformance.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install pactia
+      shell: bash
+      env:
+        INSTALL_DIR: ${{ runner.temp }}/pactia-bin
+        PACTIA_VERSION: ${{ inputs.version }}
+      run: |
+        bash "${{ github.action_path }}/scripts/install-pactia.sh" "$PACTIA_VERSION"
+        echo "$INSTALL_DIR" >> "$GITHUB_PATH"
+
+    - name: Build the contract
+      shell: bash
+      env:
+        WORKSPACE: ${{ inputs.workspace }}
+      run: pactia build -C "$WORKSPACE" -o "${{ runner.temp }}/pactia-ir"
+
+    - name: Check agent instructions are up to date
+      if: inputs.render-targets != ''
+      shell: bash
+      env:
+        WORKSPACE: ${{ inputs.workspace }}
+        TARGETS: ${{ inputs.render-targets }}
+        OUTPUT: ${{ inputs.render-output }}
+      run: |
+        args=(render --check --target "$TARGETS" -C "$WORKSPACE")
+        if [[ -n "$OUTPUT" ]]; then args+=(-o "$OUTPUT"); fi
+        pactia "${args[@]}" || { echo "::error::Agent instructions are stale. Run: pactia ${args[*]/--check/} and commit the result."; exit 1; }
+
+    - name: Check the implementation conforms
+      if: inputs.openapi != ''
+      shell: bash
+      env:
+        WORKSPACE: ${{ inputs.workspace }}
+        OPENAPI: ${{ inputs.openapi }}
+      run: pactia check --openapi "$OPENAPI" -C "$WORKSPACE"

@@ -6,8 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-08
+
 ### Added
 
+- **GitHub Action** (`uses: pactia-lang/pactia@v0.5.0`): installs pactia, builds the workspace, fails when rendered agent instructions are stale and, given `openapi`, runs `pactia check`.
 - **`pactia check --openapi <file>`**: conformance v0. Compares the contract's routed `@api` operations with an implementation's OpenAPI document (JSON or YAML): missing operations and schema mismatches are errors; undeclared operations and missing schemas are warnings. Exits 1 on errors.
 - **`pactia render --target openapi`** writes `openapi.json` (OpenAPI 3.1): routed operations, entity and enum schemas, and `x-pactia-*` extensions for roles, errors, macros and source.
 - **`pactia mcp`**: a read-only stdio MCP server over the compiled IR. Tools: `get_product_rules`, `get_module_rules`, `get_service`, `find_api` (includes the guidance of the macros that shaped the operation) and `list_provenance`. The product recompiles per call.
@@ -94,7 +97,8 @@ Initial `pactia` release — `init`, `add`, `build`, lockfile vendoring, native 
 - `pactia.toml` + `pactia.lock` workspace manifests
 - Native binaries for Linux, macOS, and Windows (Bun compile, bundles pactiac)
 
-[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/pactia-lang/pactia/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/pactia-lang/pactia/compare/v0.2.0...v0.4.0
 [0.2.0]: https://github.com/pactia-lang/pactia/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/pactia-lang/pactia/releases/tag/v0.1.0
