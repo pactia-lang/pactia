@@ -16,8 +16,8 @@
     "build:bin:windows-x64": "bun build ./src/cli.ts --compile --minify --target=bun-windows-x64 --outfile dist/pactia-windows-x64.exe",
     "build:bin": "npm run build:bin:linux-x64 && npm run build:bin:linux-arm64 && npm run build:bin:darwin-arm64 && npm run build:bin:darwin-x64 && npm run build:bin:windows-x64",
     "test:bin": "npm run build:bin:linux-x64 && bash scripts/smoke-binary.sh",
-    "test": "npm run build && node --import tsx --test $(find src -name '*.test.ts')",
-    "test:coverage": "npm run build && c8 --reporter=lcov --reporter=text node --import tsx --test $(find src -name '*.test.ts')",
+    "test": "npm run build && PACTIA_PACKAGES_DIR=$(mktemp -d) PACTIA_VERSION_CACHE_DIR=$(mktemp -d) node --import tsx --test $(find src -name '*.test.ts')",
+    "test:coverage": "npm run build && PACTIA_PACKAGES_DIR=$(mktemp -d) PACTIA_VERSION_CACHE_DIR=$(mktemp -d) c8 --reporter=lcov --reporter=text node --import tsx --test $(find src -name '*.test.ts')",
     "hooks:install": "bash scripts/install-hooks.sh"
   },
   "dependencies": {

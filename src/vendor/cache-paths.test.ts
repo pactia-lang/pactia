@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -54,6 +54,24 @@ describe("cache-paths", () => {
       else process.env["PACTIA_VENDOR_ROOT"] = previousVendorRoot;
       rmSync(workspace, { recursive: true, force: true });
       rmSync(vendorRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("never falls back to a sibling pactiac checkout's test fixtures", () => {
+    const parent = mkdtempSync(join(tmpdir(), "pactia-monorepo-"));
+    const fixtures = join(parent, "pactiac", "test", "fixtures", "packages");
+    const workspace = join(parent, "my-product");
+    mkdirSync(fixtures, { recursive: true });
+    mkdirSync(workspace, { recursive: true });
+    const previousVendorRoot = process.env["PACTIA_VENDOR_ROOT"];
+    delete process.env["PACTIA_VENDOR_ROOT"];
+
+    try {
+      const roots = packageSearchRoots(workspace);
+      assert.ok(!roots.some((root) => root.startsWith(join(parent, "pactiac"))));
+    } finally {
+      if (previousVendorRoot !== undefined) process.env["PACTIA_VENDOR_ROOT"] = previousVendorRoot;
+      rmSync(parent, { recursive: true, force: true });
     }
   });
 });

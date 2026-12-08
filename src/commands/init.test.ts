@@ -90,7 +90,7 @@ describe("runAdd", () => {
         workspace,
         ".pactia",
         "packages",
-        packageDirName("@pactia/kernel", "1.0.0"),
+        packageDirName("@pactia/kernel", "1.2.0"), // highest kernel in the fixture index matching ^1.0
       );
       const stackDir = join(
         workspace,

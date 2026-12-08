@@ -11,6 +11,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 - **`pactia build` writes YAML by default**, as the README already said. Use `--json` for JSON.
 - **Compiler warnings are printed as `warning:`** on success and on failure; they were lost on success and mixed into the error text on failure. A failed build lists every error on its own `error:` line.
 - **No stack traces for user errors.** Every error prints as `error: <message>` (set `PACTIA_DEBUG=1` for the stack). `pactia add` in a folder without `pactia.toml` says to run `pactia init`.
+- **No silent fallback to test fixtures.** A workspace next to a `pactiac` checkout resolved packages from `../pactiac/test/fixtures/packages` before GitHub, and got unpublished trees with placeholder digests. Development indexes are now opt-in through `PACTIA_VENDOR_ROOT` only.
+- **`npm test` ignores `~/.pactia`.** The test script points `PACTIA_PACKAGES_DIR` and `PACTIA_VERSION_CACHE_DIR` at fresh temp dirs.
 - **Hermetic build tests.** Tests copy pactiac fixture workspaces to a temp dir and ignore `~/.pactia/packages`. They no longer depend on an untracked `../examples` folder or write into pactiac's fixtures.
 
 ### Changed

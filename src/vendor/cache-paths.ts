@@ -1,6 +1,5 @@
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { existsSync } from "node:fs";
 
 export enum PackageCacheKind {
   Global = "global",
@@ -42,15 +41,9 @@ export function packageSearchRoots(workspaceRoot: string): readonly string[] {
     roots.push(resolve(envRoot));
   }
 
-  const monorepoCandidates = [
-    join(workspaceRoot, "..", "..", "pactiac", "test", "fixtures", "packages"),
-    join(workspaceRoot, "..", "pactiac", "test", "fixtures", "packages"),
-  ];
-  for (const candidate of monorepoCandidates) {
-    if (existsSync(candidate)) {
-      roots.push(resolve(candidate));
-    }
-  }
+  // No implicit fallbacks: a workspace that happens to sit next to a pactiac
+  // checkout must still resolve published packages, not test fixtures.
+  // Development indexes are opt-in through PACTIA_VENDOR_ROOT.
 
   return [...new Set(roots)];
 }

@@ -37,7 +37,7 @@ describe("runWhy", () => {
         workspaceRoot: workspace,
         coordinate: "@pactia/kernel",
       });
-      assert.match(result.output, /@pactia\/kernel 1\.0\.0/);
+      assert.match(result.output, /@pactia\/kernel 1\.2\.0/);
       assert.match(result.output, /@pactia\/rust-stack 1\.0\.0/);
       assert.match(result.output, /demo \(workspace\)/);
     } finally {
