@@ -56,13 +56,11 @@ function moduleLines(module: ModuleIr, level: string, withHeading: boolean): str
     section(`${level}# Service \`${service.name}\``, renderItems(service.body)),
   );
   const own = renderItems(module.body);
+  const content = [...(own.length > 0 ? ["", ...own] : []), ...section(`${level}# Data model`, renderItems(module.model)), ...services];
+  // A module with no facts yet (`module core {}` from `pactia init`) gets no empty heading.
+  if (content.length === 0) return [];
 
-  return [
-    ...(withHeading ? ["", `${level} Module \`${module.name}\``] : []),
-    ...(own.length > 0 ? ["", ...own] : []),
-    ...section(`${level}# Data model`, renderItems(module.model)),
-    ...services,
-  ];
+  return [...(withHeading ? ["", `${level} Module \`${module.name}\``] : []), ...content];
 }
 
 function join(lines: readonly string[]): string {

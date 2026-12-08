@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { parseRenderTargets, RenderError, runRender } from "../commands/render.js";
 import { isolatedWorkspace } from "../test-support/fixture-workspace.js";
 import { renderItem, renderItems } from "./render-items.js";
-import { RenderTarget } from "./render-targets.js";
+import { productDocument, RenderTarget } from "./render-targets.js";
 
 const GOLDEN = join(import.meta.dirname, "testdata", "relay.AGENTS.md");
 
@@ -68,6 +68,24 @@ describe("renderItem", () => {
       "  - **@environment** `staging`",
       "    - replicas: 2",
     ]);
+  });
+});
+
+describe("productDocument", () => {
+  it("leaves out modules that have no facts yet", () => {
+    const text = productDocument({
+      product: {
+        name: "Ledger",
+        entry: "product.pactia",
+        body: [{ kind: "prose", text: "Money is integer cents.", provenance: "GUIDANCE" }],
+        modules: [{ name: "core", path: "modules/core/", body: [], model: [], services: [] }],
+      },
+      target: RenderTarget.Agents,
+      scopedModules: new Set(),
+    });
+
+    assert.doesNotMatch(text, /Module `core`/);
+    assert.match(text, /## Product rules\n\n- Money is integer cents\.\n$/);
   });
 });
 
