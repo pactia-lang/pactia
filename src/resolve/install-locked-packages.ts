@@ -12,7 +12,9 @@ import {
   buildPackageIndex,
   lockEntryMap,
   readPackageDependencies,
+  writeLockIfChanged,
 } from "./lock-support.js";
+import { syncPathDependencies, type PathPackage } from "./path-dependencies.js";
 import type { ResolvedLock } from "./lock-types.js";
 import { satisfiesSemver } from "./semver.js";
 import { parseWorkspaceToml } from "./workspace-toml.js";
@@ -70,19 +72,21 @@ export async function installLockedPackages(
   const tomlPath = join(workspaceRoot, "pactia.toml");
   const workspace = parseWorkspaceToml(readFileSync(tomlPath, "utf8"));
 
-  if (workspace.dependencies.size === 0) {
+  if (workspace.dependencies.size === 0 && workspace.paths.size === 0) {
     return { lock: { packages: [] }, written: false, fetched: [] };
   }
 
+  const pathPackages = syncPathDependencies(workspaceRoot, workspace.paths);
   const lock = readWorkspaceLock(workspaceRoot);
   validateDirectDependencies(workspace, lock);
+  const refreshed = new Map<string, { version: string; digest: string }>();
 
   const entries = lockEntryMap(lock);
   const index = buildPackageIndex(workspaceRoot);
   const fetched: string[] = [];
   const visited = new Set<string>();
   const activePath = new Set<string>();
-  const queue = [...workspace.dependencies.keys()];
+  const queue = [...workspace.dependencies.keys(), ...workspace.paths.keys()];
 
   while (queue.length > 0) {
     const coordinate = queue.shift()!;
@@ -91,6 +95,13 @@ export async function installLockedPackages(
     }
     visited.add(coordinate);
     activePath.add(coordinate);
+
+    const local = pathPackages.get(coordinate);
+    if (local !== undefined) {
+      queue.push(...pathPackageDependencies(local, entries.get(coordinate), refreshed, visited));
+      activePath.delete(coordinate);
+      continue;
+    }
 
     const entry = entries.get(coordinate);
     if (!entry) {
@@ -149,5 +160,42 @@ export async function installLockedPackages(
     }
   }
 
-  return { lock, written: false, fetched };
+  return withRefreshedPathEntries(workspaceRoot, lock, refreshed, fetched);
+}
+
+/**
+ * A path package is whatever is on disk: when its version or content moved,
+ * the lock entry follows instead of failing the build.
+ */
+function pathPackageDependencies(
+  local: PathPackage,
+  entry: { version: string; digest: string } | undefined,
+  refreshed: Map<string, { version: string; digest: string }>,
+  visited: ReadonlySet<string>,
+): string[] {
+  const digest = hashDirectoryMarker(local.dir);
+  if (entry?.version !== local.version || entry.digest !== digest) {
+    refreshed.set(local.coordinate, { version: local.version, digest });
+  }
+
+  return [...readPackageDependencies(local.dir).keys()].filter((dep) => !visited.has(dep));
+}
+
+function withRefreshedPathEntries(
+  workspaceRoot: string,
+  lock: PactiaLockManifest,
+  refreshed: ReadonlyMap<string, { version: string; digest: string }>,
+  fetched: readonly string[],
+): ResolvedLock {
+  if (refreshed.size === 0) return { lock, written: false, fetched };
+  const names = new Set([...lock.packages.map((entry) => entry.name), ...refreshed.keys()]);
+  const packages = [...names].sort((a, b) => a.localeCompare(b)).map((name) => {
+    const next = refreshed.get(name);
+    const previous = lock.packages.find((entry) => entry.name === name);
+
+    return next !== undefined ? { name, version: next.version, digest: next.digest } : previous!;
+  });
+  const next: PactiaLockManifest = { packages };
+
+  return { lock: next, written: writeLockIfChanged(workspaceRoot, next), fetched };
 }

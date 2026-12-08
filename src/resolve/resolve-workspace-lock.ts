@@ -17,6 +17,7 @@ import type { ResolvedLock } from "./lock-types.js";
 import { pickBestVersion } from "./semver.js";
 import { listRemoteVersions } from "./package-tags.js";
 import { parseWorkspaceToml } from "./workspace-toml.js";
+import { syncPathDependencies, type PathPackage } from "./path-dependencies.js";
 
 interface PendingPackage {
   readonly coordinate: string;
@@ -47,6 +48,7 @@ async function resolveVersion(
 async function resolveDependencyGraph(
   workspaceRoot: string,
   roots: readonly PendingPackage[],
+  pathPackages: ReadonlyMap<string, PathPackage>,
 ): Promise<{
   readonly lock: PactiaLockManifest;
   readonly fetched: readonly string[];
@@ -64,6 +66,13 @@ async function resolveDependencyGraph(
     const pending = queue.shift()!;
     if (seen.has(pending.coordinate)) continue;
     seen.add(pending.coordinate);
+
+    const local = pathPackages.get(pending.coordinate);
+    if (local !== undefined) {
+      resolved.set(pending.coordinate, { version: local.version, digest: hashDirectoryMarker(local.dir), rootDir: local.dir });
+      queue.push(...[...readPackageDependencies(local.dir)].map(([coordinate, range]) => ({ coordinate, range })));
+      continue;
+    }
 
     const { version, localDir } = await resolveVersion(
       index,
@@ -108,7 +117,7 @@ export async function resolveWorkspaceLock(workspaceRoot: string): Promise<Resol
   const lockPath = join(workspaceRoot, "pactia.lock");
 
   const workspace = parseWorkspaceToml(readFileSync(tomlPath, "utf8"));
-  if (workspace.dependencies.size === 0) {
+  if (workspace.dependencies.size === 0 && workspace.paths.size === 0) {
     return {
       lock: { packages: [] },
       written: false,
@@ -116,11 +125,12 @@ export async function resolveWorkspaceLock(workspaceRoot: string): Promise<Resol
     };
   }
 
-  const roots = [...workspace.dependencies.entries()].map(([coordinate, range]) => ({
-    coordinate,
-    range,
-  }));
-  const { lock, fetched } = await resolveDependencyGraph(workspaceRoot, roots);
+  const pathPackages = syncPathDependencies(workspaceRoot, workspace.paths);
+  const roots = [
+    ...[...workspace.dependencies].map(([coordinate, range]) => ({ coordinate, range })),
+    ...[...pathPackages.values()].map((local) => ({ coordinate: local.coordinate, range: local.version })),
+  ];
+  const { lock, fetched } = await resolveDependencyGraph(workspaceRoot, roots, pathPackages);
   const written = writeLockIfChanged(workspaceRoot, lock);
   return { lock, written, fetched };
 }
@@ -133,7 +143,7 @@ export async function updateWorkspaceLock(
   const tomlPath = join(workspaceRoot, "pactia.toml");
   const workspace = parseWorkspaceToml(readFileSync(tomlPath, "utf8"));
 
-  if (coordinate && !workspace.dependencies.has(coordinate)) {
+  if (coordinate && !workspace.dependencies.has(coordinate) && !workspace.paths.has(coordinate)) {
     throw new ResolveError(
       ResolveErrorCode.PackageNotFound,
       `'${coordinate}' is not a dependency in pactia.toml`,

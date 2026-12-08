@@ -11,7 +11,7 @@ Package manager for Pactia workspaces. Resolves dependencies, vendors packages, 
 
 ```bash
 pactia init [<dir>] [--name <ProductName>] [--from <repo-dir>]
-pactia add <@scope/name> [range] [-C <workspace-dir>]
+pactia add <@scope/name> [range | --path <package-dir>] [-C <workspace-dir>]
 pactia install [-C <workspace-dir>]
 pactia update [<@scope/name>] [-C <workspace-dir>]
 pactia render [--target agents|claude|cursor|copilot|openapi|all] [-C <workspace-dir>] [-o <out-dir>] [--check]
@@ -152,11 +152,16 @@ name = "marketplace"
 version = "0.1.0"
 
 [dependencies]
-"@pactia/kernel" = "^1.0"
+"@pactia/kernel" = "^1.2"
 "@pactia/rust-stack" = "^1.0"
+"@acme/house" = { path = "stack/house" }
 ```
 
 Stack binding is in source (`#rust-stack` in `product.pactia`), not in TOML.
+
+**Path dependencies** point at a package folder in the same repository, for a house stack or theme you don't publish: `pactia add @acme/house --path stack/house`. The folder needs `pactia.toml` (whose `name` must match) and `index.pactia`. Every `add`, `install` and `build` copies it fresh into `.pactia/packages/`, so the compiler sees what is on disk. Its lock entry follows the folder's version and content. Path packages never enter the global cache.
+
+`pactia add`, `update` and `remove` change only the dependency line. Other keys and comments in `pactia.toml` stay as written.
 
 ## Imports and attach
 

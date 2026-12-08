@@ -98,6 +98,7 @@ async function runCommand(args: ReturnType<typeof parseArgs>): Promise<void> {
         workspaceRoot: args.workspaceRoot,
         coordinate: args.addCoordinate,
         range: args.addRange,
+        path: args.addPath,
       });
       if (result.lockWritten) {
         process.stdout.write(`updated pactia.lock\n`);
