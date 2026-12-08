@@ -42,9 +42,29 @@ function originNote(item: IrItem): string {
   return item["provenance"] === MACRO_PROVENANCE ? " *(from a macro)*" : "";
 }
 
+/**
+ * Authors wrap one sentence over several `>` lines. A line continues the one
+ * before it when that line has not ended a sentence and this one starts in
+ * lowercase or with a parenthesis.
+ */
+export function continuesProse(previous: string, next: string): boolean {
+  return !/[.!?:]["'`)*]*$/.test(previous.trimEnd()) && /^[a-z(]/.test(next.trimStart());
+}
+
+export function joinWrappedProse(lines: readonly string[]): string[] {
+  const joined: string[] = [];
+  for (const line of lines) {
+    const last = joined.at(-1);
+    if (last !== undefined && continuesProse(last, line)) joined[joined.length - 1] = `${last} ${line.trim()}`;
+    else joined.push(line);
+  }
+
+  return joined;
+}
+
 function proseOf(item: IrItem): string[] {
   const guide = item["guide"];
-  if (Array.isArray(guide)) return guide.filter((line): line is string => typeof line === "string");
+  if (Array.isArray(guide)) return joinWrappedProse(guide.filter((line): line is string => typeof line === "string"));
   const text = str(item["text"]);
 
   return text === undefined ? [] : [text];
@@ -145,7 +165,7 @@ function nestedLines(item: IrItem): string[] {
   const body = item["body"];
   if (!Array.isArray(body)) return [];
 
-  return (body as IrItem[]).flatMap(renderItem).map((line) => `  ${line}`);
+  return mergeWrappedProse(body as IrItem[]).flatMap(renderItem).map((line) => `  ${line}`);
 }
 
 /** One IR item → Markdown lines. Prose is guidance; tags are rules. */
@@ -164,6 +184,24 @@ function renderOwnLines(item: IrItem): string[] {
   return renderer(item);
 }
 
+const isPlainProse = (item: IrItem): boolean => item["kind"] === "prose" && typeof item["text"] === "string";
+
+/** Consecutive prose items from the same origin that wrap one sentence become one item. */
+function mergeWrappedProse(items: readonly IrItem[]): IrItem[] {
+  const merged: IrItem[] = [];
+  for (const item of items) {
+    const last = merged.at(-1);
+    const sameOrigin = last !== undefined && isPlainProse(last) && isPlainProse(item) && last["macro"] === item["macro"];
+    if (sameOrigin && continuesProse(String(last["text"]), String(item["text"]))) {
+      merged[merged.length - 1] = { ...last, text: `${String(last["text"])} ${String(item["text"]).trim()}` };
+    } else {
+      merged.push(item);
+    }
+  }
+
+  return merged;
+}
+
 export function renderItems(items: readonly IrItem[]): string[] {
-  return items.flatMap(renderItem);
+  return mergeWrappedProse(items).flatMap(renderItem);
 }

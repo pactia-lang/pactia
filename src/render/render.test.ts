@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { parseRenderTargets, RenderError, runRender } from "../commands/render.js";
 import { isolatedWorkspace } from "../test-support/fixture-workspace.js";
-import { renderItem } from "./render-items.js";
+import { renderItem, renderItems } from "./render-items.js";
 import { RenderTarget } from "./render-targets.js";
 
 const GOLDEN = join(import.meta.dirname, "testdata", "relay.AGENTS.md");
@@ -67,6 +67,25 @@ describe("renderItem", () => {
       "- **@deploy** `orders` *(from #house)*",
       "  - **@environment** `staging`",
       "    - replicas: 2",
+    ]);
+  });
+});
+
+describe("wrapped prose", () => {
+  it("joins lines that continue a sentence and keeps separate sentences apart", () => {
+    const lines = renderItems([
+      { kind: "prose", text: "Progressive enhancement: core content is", provenance: "GUIDANCE", macro: "site" },
+      { kind: "prose", text: "readable without JavaScript.", provenance: "GUIDANCE", macro: "site" },
+      { kind: "prose", text: "assets are bundled.", provenance: "GUIDANCE", macro: "other" },
+      { tag: "guide", id: "ux", guide: ["Layout: 1200px, bands", "(two columns above 60rem).", "Sentence case."] },
+    ]);
+
+    assert.deepEqual(lines, [
+      "- Progressive enhancement: core content is readable without JavaScript. *(from #site)*",
+      "- assets are bundled. *(from #other)*",
+      "- **@guide** `ux`",
+      "  - Layout: 1200px, bands (two columns above 60rem).",
+      "  - Sentence case.",
     ]);
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "@pactia/pactia",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "Pactia package manager — resolve, build, test, publish",
   "type": "module",

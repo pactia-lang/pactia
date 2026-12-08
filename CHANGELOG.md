@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-08
+
+### Fixed
+
+- **Wrapped prose renders as one sentence.** A `>` line that continues the previous one (no sentence end before it, lowercase or `(` at its start) joins it in `pactia render` and `pactia mcp` output. It used to become a broken bullet of its own. Found while dogfooding pactia.io.
+
 ## [0.6.0] - 2026-12-08
 
 ### Added
@@ -121,7 +127,8 @@ Initial `pactia` release — `init`, `add`, `build`, lockfile vendoring, native 
 - `pactia.toml` + `pactia.lock` workspace manifests
 - Native binaries for Linux, macOS, and Windows (Bun compile, bundles pactiac)
 
-[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/pactia-lang/pactia/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/pactia-lang/pactia/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/pactia-lang/pactia/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/pactia-lang/pactia/compare/v0.4.0...v0.5.0
