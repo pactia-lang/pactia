@@ -25,6 +25,8 @@ export interface CliArgs {
   readonly quiet: boolean;
   readonly outputFormat: string | undefined;
   readonly outputJson: boolean;
+  readonly renderTarget: string | undefined;
+  readonly check: boolean;
 }
 
 export function parseCommand(value: string): PactiaCommand | undefined {
@@ -58,6 +60,8 @@ export function parseArgs(argv: string[]): CliArgs {
   let quiet = false;
   let outputFormat: string | undefined;
   let outputJson = false;
+  let renderTarget: string | undefined;
+  let check = false;
 
   const positionals: string[] = [];
 
@@ -90,6 +94,11 @@ export function parseArgs(argv: string[]): CliArgs {
     } else if ((arg === "--format" || arg === "-f") && optionArgs[i + 1]) {
       outputFormat = optionArgs[i + 1];
       i += 1;
+    } else if ((arg === "--target" || arg === "-t") && optionArgs[i + 1]) {
+      renderTarget = optionArgs[i + 1];
+      i += 1;
+    } else if (arg === "--check") {
+      check = true;
     } else if (arg === "--verbose") {
       verbose = true;
     } else if (arg === "--quiet") {
@@ -150,6 +159,8 @@ export function parseArgs(argv: string[]): CliArgs {
     quiet,
     outputFormat,
     outputJson,
+    renderTarget,
+    check,
   };
 }
 
@@ -160,6 +171,7 @@ export function printUsage(): void {
       "  pactia add <@scope/name> [range] [-C <workspace-dir>]\n" +
       "  pactia install [-C <workspace-dir>] [--offline]\n" +
       "  pactia update [<@scope/name>] [-C <workspace-dir>]\n" +
+      "  pactia render [--target agents|claude|cursor|copilot|all] [-C <workspace-dir>] [-o <out-dir>] [--check]\n" +
       "  pactia build [-C <workspace-dir>] [-o <output-dir>] [--no-bundle-context] [--offline]\n" +
       "  pactia why <@scope/name> [-C <workspace-dir>]\n" +
       "  pactia publish --dry-run [-C <package-dir>]\n" +

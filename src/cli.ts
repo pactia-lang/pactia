@@ -18,6 +18,7 @@ import { runList } from "./commands/list.js";
 import { OutputFormat } from "./io/write-output.js";
 import { runInfo } from "./commands/info.js";
 import { runVendor } from "./commands/vendor.js";
+import { parseRenderTargets, runRender } from "./commands/render.js";
 
 function cliVersion(): string {
   const envVersion = process.env["PACTIA_VERSION"];
@@ -173,6 +174,28 @@ async function runCommand(args: ReturnType<typeof parseArgs>): Promise<void> {
           process.stdout.write(`wrote ${relPath}\n`);
         }
         process.stdout.write(`Finished \`${args.command}\` at ${build.outputDir}\n`);
+      }
+      return;
+    }
+    case PactiaCommand.Render: {
+      const render = await runRender({
+        workspaceRoot: args.workspaceRoot,
+        outputDir: args.outputDir,
+        targets: parseRenderTargets(args.renderTarget),
+        check: args.check,
+        offline: args.offline,
+      });
+      if (args.check) {
+        for (const path of render.changed) process.stderr.write(`stale: ${path}\n`);
+        if (render.changed.length > 0) {
+          process.stderr.write("error: agent instructions are out of date; run `pactia render`\n");
+          process.exit(1);
+        }
+        process.stdout.write(`${render.files.length} file(s) up to date\n`);
+        return;
+      }
+      for (const file of render.files) {
+        process.stdout.write(`${render.changed.includes(file.path) ? "wrote" : "unchanged"} ${file.path}\n`);
       }
       return;
     }

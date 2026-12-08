@@ -6,6 +6,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+
+- **`pactia render`** writes agent instructions from the compiled IR:
+  - Targets: `AGENTS.md`, `CLAUDE.md`, Cursor rules (`.cursor/rules/*.mdc`) and Copilot instructions (`.github/copilot-instructions.md`, plus path-scoped `.github/instructions/*.instructions.md`).
+  - Modules whose folder exists get scoped files.
+  - Output is deterministic and every fact names its origin.
+  - `--check` fails on stale files. See the README.
+
 ### Fixed
 
 - **`pactia build` writes YAML by default**, as the README already said. Use `--json` for JSON.
