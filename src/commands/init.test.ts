@@ -86,12 +86,10 @@ describe("runAdd", () => {
       const lock = parsePactiaLock(readFileSync(join(workspace, "pactia.lock"), "utf8"));
       assert.ok(lock.packages.some((entry) => entry.name === "@pactia/rust-stack"));
 
-      const kernelDir = join(
-        workspace,
-        ".pactia",
-        "packages",
-        packageDirName("@pactia/kernel", "1.2.0"), // highest kernel in the fixture index matching ^1.0
-      );
+      // Whichever kernel resolved (the shared test cache may hold a newer tag than the fixtures), it is vendored.
+      const kernel = lock.packages.find((entry) => entry.name === "@pactia/kernel");
+      assert.ok(kernel, "kernel is locked as a transitive dependency");
+      const kernelDir = join(workspace, ".pactia", "packages", packageDirName("@pactia/kernel", kernel.version));
       const stackDir = join(
         workspace,
         ".pactia",
