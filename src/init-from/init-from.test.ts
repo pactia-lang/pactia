@@ -71,6 +71,7 @@ describe("pactia init --from", () => {
       assert.deepEqual(init.draftedFrom, ["AGENTS.md", ".cursor/rules/style.mdc", "legacy/swagger.json", "services/orders/openapi.yaml"]);
       assert.equal(init.needsKernel, true);
       assert.doesNotMatch(source, /must not be imported/, "rendered CLAUDE.md is skipped");
+      assert.match(source, /summary: "Create an \\"order\\"",/, "quotes survive as escapes");
       assert.match(source, /> Handlers return errors in the `\{ "error": \.\.\. \}` envelope only\./);
 
       await runAdd({ workspaceRoot: workspace, coordinate: "kernel" });

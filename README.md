@@ -75,7 +75,7 @@ The repository is also a GitHub Action. It installs a pactia release, builds the
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: pactia-lang/pactia@v0.7.0
+- uses: pactia-lang/pactia@v0.7.1
   with:
     workspace: pactia          # folder with pactia.toml (default ".")
     render-targets: agents     # empty skips the stale-instructions check
