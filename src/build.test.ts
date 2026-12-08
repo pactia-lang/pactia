@@ -69,8 +69,9 @@ describe("runBuild", () => {
         runBuild({ workspaceRoot: ws.root, outputDir: ws.outputDir }),
         (error: unknown) => {
           assert.ok(error instanceof BuildError);
-          assert.match(error.message, /missing_a/);
-          assert.match(error.message, /\nerror: .*missing_b/);
+          const line = source.split("\n").indexOf("product Relay {") + 2;
+          assert.match(error.message, new RegExp(`^product\\.pactia:${line}: Unknown tag '@missing_a'`));
+          assert.match(error.message, new RegExp(`\\nerror: product\\.pactia:${line + 1}: Unknown tag '@missing_b'`));
 
           return true;
         },

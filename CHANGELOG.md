@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
+### Added
+
+- **Build errors and warnings name the `.pactia` file and line**: `error: fragments/order.service.pactia:24: Unknown tag '@bogus_tag'`, including errors inside attached fragments. A location is shown only when the compiler can trace the problem to one line.
+
 ## [0.6.2] - 2026-12-08
 
 ### Fixed
@@ -133,7 +139,8 @@ Initial `pactia` release — `init`, `add`, `build`, lockfile vendoring, native 
 - `pactia.toml` + `pactia.lock` workspace manifests
 - Native binaries for Linux, macOS, and Windows (Bun compile, bundles pactiac)
 
-[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/pactia-lang/pactia/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/pactia-lang/pactia/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/pactia-lang/pactia/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/pactia-lang/pactia/compare/v0.5.1...v0.6.0
