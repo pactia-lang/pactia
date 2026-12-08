@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -7,6 +7,7 @@ import { runAdd } from "../commands/add.js";
 import { runBuild } from "../commands/build.js";
 import { runInit } from "../commands/init.js";
 import { ResolveError } from "../domain/resolve-error.js";
+import { syncPathDependencies } from "./path-dependencies.js";
 import { parseWorkspaceToml, removeDependency, upsertDependency, upsertPathDependency } from "./workspace-toml.js";
 
 const MANIFEST = [
@@ -104,6 +105,29 @@ describe("path dependencies", () => {
       );
     } finally {
       rmSync(parent, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("a package that holds its own test workspace", () => {
+  it("vendors the package without copying the workspace into itself", () => {
+    const root = mkdtempSync(join(tmpdir(), "pactia-ancestor-"));
+    try {
+      const pkg = housePackage(root);
+      const workspace = join(pkg, "test", "smoke");
+      mkdirSync(join(pkg, "test", "fixtures"), { recursive: true });
+      writeFileSync(join(pkg, "test", "fixtures", "note.txt"), "kept");
+      mkdirSync(workspace, { recursive: true });
+      writeFileSync(join(workspace, "product.pactia"), "pactia 1.0\n");
+
+      const synced = syncPathDependencies(workspace, new Map([["@acme/house", "../.."]]));
+      const dir = synced.get("@acme/house")?.dir ?? "";
+
+      assert.ok(existsSync(join(dir, "index.pactia")));
+      assert.ok(existsSync(join(dir, "test", "fixtures", "note.txt")), "siblings of the workspace are copied");
+      assert.equal(existsSync(join(dir, "test", "smoke")), false, "the workspace itself is not");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });
