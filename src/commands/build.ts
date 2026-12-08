@@ -39,11 +39,11 @@ export class BuildError extends Error {
   }
 }
 
-/** Errors surface as NOT_DERIVABLE gaps; every other gap is a warning. */
+/** Errors surface as NOT_DERIVABLE gaps; every other gap is a warning. Traced gaps read `file:line: message`. */
 function gapMessages(gaps: readonly ProvenanceGap[], errors: boolean): string[] {
   const messages = gaps
     .filter((gap) => (gap.provenance === Provenance.NotDerivable) === errors)
-    .map((gap) => gap.message);
+    .map((gap) => (gap.location !== undefined ? `${gap.location.file}:${gap.location.line}: ${gap.message}` : gap.message));
 
   return [...new Set(messages)];
 }
