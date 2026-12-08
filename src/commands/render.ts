@@ -47,7 +47,8 @@ export function parseRenderTargets(value: string | undefined): readonly RenderTa
   return names as RenderTarget[];
 }
 
-async function compileProduct(workspaceRoot: string, offline: boolean | undefined): Promise<ProductIr> {
+/** Compiles the workspace in memory (lock, vendor, compile) and returns the IR view. */
+export async function compileProduct(workspaceRoot: string, offline: boolean | undefined): Promise<ProductIr> {
   const resolved = await installLockedPackages(workspaceRoot, offline);
   if (resolved.lock.packages.length > 0) ensureVendoredPackages(workspaceRoot, resolved.lock);
   const result = compileWorkspace(workspaceRoot);
