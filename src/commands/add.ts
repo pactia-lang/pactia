@@ -26,17 +26,37 @@ export interface AddResult {
 
 const DEFAULT_RANGE = "^1.0";
 
+/** `^major.minor` of the version that resolved, e.g. 1.2.0 → ^1.2. */
+function caretRangeFor(version: string): string | undefined {
+  const match = /^(\d+)\.(\d+)\./.exec(version);
+
+  return match ? `^${match[1]}.${match[2]}` : undefined;
+}
+
 export async function runAdd(options: AddOptions): Promise<AddResult> {
   const workspaceRoot = resolve(options.workspaceRoot ?? process.cwd());
   const coordinate = normalizeCoordinate(options.coordinate);
-  const range = options.range ?? DEFAULT_RANGE;
+  let range = options.range ?? DEFAULT_RANGE;
 
   const tomlPath = join(workspaceRoot, "pactia.toml");
+  if (!existsSync(tomlPath)) {
+    throw new InstallWorkspaceError(
+      `No pactia.toml in ${workspaceRoot}. Run \`pactia init\` here first.`,
+    );
+  }
   const source = readFileSync(tomlPath, "utf8");
-  const nextToml = upsertDependency(source, coordinate, range);
-  writeFileSync(tomlPath, nextToml, "utf8");
+  writeFileSync(tomlPath, upsertDependency(source, coordinate, range), "utf8");
 
   const resolved = await resolveWorkspaceLock(workspaceRoot);
+
+  // Without an explicit range, pin to the minor that actually resolved, so a
+  // later install cannot fall back to an older minor that lacks what was used.
+  const locked = resolved.lock.packages.find((pkg) => pkg.name === coordinate);
+  const pinned = locked ? caretRangeFor(locked.version) : undefined;
+  if (options.range === undefined && pinned !== undefined) {
+    range = pinned;
+    writeFileSync(tomlPath, upsertDependency(readFileSync(tomlPath, "utf8"), coordinate, range), "utf8");
+  }
 
   // Detect transitive dependencies: lock packages not in pactia.toml [dependencies]
   const tomlSource = readFileSync(tomlPath, "utf8");

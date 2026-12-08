@@ -6,20 +6,18 @@ import { parseArgs, printUsage } from "./cli/parse-args.js";
 import { PactiaCommand } from "./domain/pactia-command.js";
 import { runAdd } from "./commands/add.js";
 import { runBuild, BuildError } from "./commands/build.js";
-import { runInstall, InstallError } from "./commands/install.js";
-import { runInit, InitError } from "./commands/init.js";
-import { runPublish, PublishError } from "./commands/publish.js";
-import { runUpdate, UpdateError } from "./commands/update.js";
-import { runWhy, WhyError } from "./commands/why.js";
-import { runOutdated, OutdatedError } from "./commands/outdated.js";
-import { runClean, CleanError } from "./commands/clean.js";
-import { runRemove, RemoveError } from "./commands/remove.js";
-import { runList, ListError } from "./commands/list.js";
+import { runInstall } from "./commands/install.js";
+import { runInit } from "./commands/init.js";
+import { runPublish } from "./commands/publish.js";
+import { runUpdate } from "./commands/update.js";
+import { runWhy } from "./commands/why.js";
+import { runOutdated } from "./commands/outdated.js";
+import { runClean } from "./commands/clean.js";
+import { runRemove } from "./commands/remove.js";
+import { runList } from "./commands/list.js";
 import { OutputFormat } from "./io/write-output.js";
-import { runInfo, InfoError } from "./commands/info.js";
-import { runVendor, VendorCmdError } from "./commands/vendor.js";
-import { ResolveError } from "./domain/resolve-error.js";
-import { WorkspaceError } from "./workspace/find-workspace.js";
+import { runInfo } from "./commands/info.js";
+import { runVendor } from "./commands/vendor.js";
 
 function cliVersion(): string {
   const envVersion = process.env["PACTIA_VERSION"];
@@ -42,39 +40,25 @@ function cliVersion(): string {
 }
 
 function handleError(error: unknown): void {
-  if (
-    error instanceof BuildError ||
-    error instanceof WorkspaceError ||
-    error instanceof ResolveError ||
-    error instanceof InitError ||
-    error instanceof InstallError ||
-    error instanceof UpdateError ||
-    error instanceof WhyError ||
-    error instanceof PublishError ||
-    error instanceof OutdatedError ||
-    error instanceof CleanError ||
-    error instanceof RemoveError ||
-    error instanceof ListError ||
-    error instanceof InfoError ||
-    error instanceof VendorCmdError
-  ) {
-    process.stderr.write(`error: ${error.message}\n`);
-    process.exit(1);
-    return;
+  if (!(error instanceof Error)) throw error;
+
+  if (error instanceof BuildError) {
+    for (const warning of error.warnings) {
+      process.stderr.write(`warning: ${warning}\n`);
+    }
   }
-  throw error;
+  process.stderr.write(`error: ${error.message}\n`);
+  if (process.env["PACTIA_DEBUG"] && error.stack) {
+    process.stderr.write(`${error.stack}\n`);
+  }
+  process.exit(1);
 }
 
 async function runCommand(args: ReturnType<typeof parseArgs>): Promise<void> {
   switch (args.command) {
     case PactiaCommand.Init: {
-      if (!args.initDirectory) {
-        printUsage();
-        process.exit(1);
-        return;
-      }
       const result = runInit({
-        directory: args.initDirectory,
+        directory: args.initDirectory ?? ".",
         name: args.initName,
       });
       process.stdout.write(
@@ -182,7 +166,7 @@ async function runCommand(args: ReturnType<typeof parseArgs>): Promise<void> {
         if (build.vendoredPackages.length > 0) {
           process.stdout.write(`vendored ${build.vendoredPackages.join(", ")}\n`);
         }
-        for (const warning of build.contextWarnings) {
+        for (const warning of [...build.compileWarnings, ...build.contextWarnings]) {
           process.stderr.write(`warning: ${warning}\n`);
         }
         for (const relPath of build.filesWritten) {
