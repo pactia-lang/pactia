@@ -14,12 +14,29 @@ pactia init [<dir>] [--name <ProductName>]
 pactia add <@scope/name> [range] [-C <workspace-dir>]
 pactia install [-C <workspace-dir>]
 pactia update [<@scope/name>] [-C <workspace-dir>]
+pactia render [--target agents|claude|cursor|copilot|all] [-C <workspace-dir>] [-o <out-dir>] [--check]
 pactia build [-C <workspace-dir>] [-o <output-dir>] [--no-bundle-context] [--json|--format json]
 pactia why <@scope/name> [-C <workspace-dir>] [--json]
 pactia publish --dry-run [-C <package-dir>]
 pactia outdated [-C <workspace-dir>] [--json]
 pactia clean [-C <workspace-dir>] [-o <output-dir>]
 ```
+
+## Agent instructions: `pactia render`
+
+`pactia render` compiles the workspace and writes the product's rules where coding agents read them:
+
+| Target | Files |
+| --- | --- |
+| `agents` (default) | `AGENTS.md` |
+| `claude` | `CLAUDE.md` |
+| `cursor` | `.cursor/rules/pactia.mdc` (`alwaysApply: true`) |
+| `copilot` | `.github/copilot-instructions.md` |
+
+- Use `-o <dir>` to write somewhere other than the workspace root, for example the repository root when the `.pactia` files live in a subfolder.
+- When a module's folder (e.g. `modules/orders/`) exists under that directory, the module's rules go to a scoped file instead of the root one: `modules/orders/AGENTS.md`, `.cursor/rules/pactia-orders.mdc` with `globs`, or `.github/instructions/pactia-orders.instructions.md` with `applyTo`.
+- Output depends only on the compiled IR: same sources, same bytes, no timestamps. Facts render in source order and name their origin, for example *(from #list)*.
+- `pactia render --check` writes nothing and exits 1 if any file is missing or stale. Run it in CI or a pre-commit hook.
 
 `pactia add` and `pactia update` resolve semver ranges and write `pactia.lock`; without an explicit range, `add` pins `^major.minor` of the version it resolved. `pactia install` and `pactia build` use the lock only (pinned versions, digest verify). `pactia why` explains a locked dependency chain. `pactia publish --dry-run` checks a package tree before you tag. `pactia outdated` compares lock versions against available git tags. `pactia clean` removes `.pactia/packages/` and build output.
 
