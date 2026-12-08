@@ -60,6 +60,20 @@ warning: DELETE /api/v1/orders/{id}: implemented but not declared in the contrac
 
 `pactia render --target openapi` writes the contract's own view of the API, so a contract always passes against its own rendering.
 
+### In CI
+
+The repository is also a GitHub Action. It installs a pactia release, builds the workspace, runs `render --check` and, when `openapi` is set, `pactia check`:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: pactia-lang/pactia@v0.5.0
+  with:
+    workspace: pactia          # folder with pactia.toml (default ".")
+    render-targets: agents     # empty skips the stale-instructions check
+    render-output: .           # where the rendered files are committed
+    openapi: build/openapi.json  # empty skips conformance
+```
+
 ## MCP server: `pactia mcp`
 
 `pactia mcp` serves the compiled product over stdio as a read-only [MCP](https://modelcontextprotocol.io) server. Any MCP client can ask for exactly the rules it needs:
