@@ -1,0 +1,16 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "legacy", "version": "1" },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["ops"],
+        "operationId": "health",
+        "responses": { "200": { "description": "OK", "schema": { "$ref": "#/definitions/Health" } } }
+      }
+    }
+  },
+  "definitions": {
+    "Health": { "type": "object", "required": ["ok"], "properties": { "ok": { "type": "boolean" } } }
+  }
+}

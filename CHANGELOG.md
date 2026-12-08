@@ -6,6 +6,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+
+- **`pactia init --from <repo>`** drafts `product.pactia` from existing agent instructions (prose) and OpenAPI 3 / Swagger 2 files (`@api`, `@entity`, `@enum`, `@@input`/`@@output`). Deterministic; files written by `pactia render` are skipped.
+
+### Fixed
+
+- **`pactia check` reads Swagger 2 documents**: response `schema` and `in: body` parameters.
+
 ## [0.5.1] - 2026-12-08
 
 ### Fixed

@@ -6,6 +6,7 @@ export interface CliArgs {
   readonly outputDir: string | undefined;
   readonly initDirectory: string | undefined;
   readonly initName: string | undefined;
+  readonly initFrom: string | undefined;
   readonly addCoordinate: string | undefined;
   readonly addRange: string | undefined;
   readonly updateCoordinate: string | undefined;
@@ -42,6 +43,7 @@ export function parseArgs(argv: string[]): CliArgs {
   let outputDir: string | undefined;
   let initDirectory: string | undefined;
   let initName: string | undefined;
+  let initFrom: string | undefined;
   let addCoordinate: string | undefined;
   let addRange: string | undefined;
   let updateCoordinate: string | undefined;
@@ -74,6 +76,9 @@ export function parseArgs(argv: string[]): CliArgs {
       i += 1;
     } else if ((arg === "-o" || arg === "--output") && optionArgs[i + 1]) {
       outputDir = optionArgs[i + 1];
+      i += 1;
+    } else if (arg === "--from" && optionArgs[i + 1]) {
+      initFrom = optionArgs[i + 1];
       i += 1;
     } else if (arg === "--name" && optionArgs[i + 1]) {
       initName = optionArgs[i + 1];
@@ -145,6 +150,7 @@ export function parseArgs(argv: string[]): CliArgs {
     outputDir,
     initDirectory,
     initName,
+    initFrom,
     addCoordinate,
     addRange,
     updateCoordinate,
@@ -173,7 +179,7 @@ export function parseArgs(argv: string[]): CliArgs {
 export function printUsage(): void {
   process.stderr.write(
     "Usage:\n" +
-      "  pactia init [<dir>] [--name <name>]\n" +
+      "  pactia init [<dir>] [--name <name>] [--from <repo>]\n" +
       "  pactia add <@scope/name> [range] [-C <workspace-dir>]\n" +
       "  pactia install [-C <workspace-dir>] [--offline]\n" +
       "  pactia update [<@scope/name>] [-C <workspace-dir>]\n" +

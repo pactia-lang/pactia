@@ -2,15 +2,22 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { renderMinimalProductPactia } from "../templates/init-template.js";
 import { serializeWorkspaceToml } from "../resolve/workspace-toml.js";
+import { draftProduct } from "../init-from/draft-product.js";
 
 export interface InitOptions {
   readonly directory: string;
   readonly name?: string;
+  /** Draft product.pactia from this repository's agent instructions and OpenAPI files. */
+  readonly from?: string;
 }
 
 export interface InitResult {
   readonly workspaceRoot: string;
   readonly productName: string;
+  /** Files the draft was built from (with `from`). */
+  readonly draftedFrom: readonly string[];
+  /** The draft uses kernel tags: run `pactia add kernel` before building. */
+  readonly needsKernel: boolean;
 }
 
 export class InitError extends Error {
@@ -48,12 +55,22 @@ export function runInit(options: InitOptions): InitResult {
     dependencies: new Map(),
   });
 
+  if (options.from !== undefined && !existsSync(options.from)) {
+    throw new InitError(`--from: no such directory '${options.from}'`);
+  }
+  const draft = options.from === undefined ? undefined : draftProduct(options.from, productName, workspaceRoot);
+
   writeFileSync(join(workspaceRoot, "pactia.toml"), toml, "utf8");
   writeFileSync(
     join(workspaceRoot, "product.pactia"),
-    renderMinimalProductPactia(productName),
+    draft?.source ?? renderMinimalProductPactia(productName),
     "utf8",
   );
 
-  return { workspaceRoot, productName };
+  return {
+    workspaceRoot,
+    productName,
+    draftedFrom: draft?.sources ?? [],
+    needsKernel: draft?.needsKernel ?? false,
+  };
 }

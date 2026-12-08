@@ -69,10 +69,17 @@ async function runCommand(args: ReturnType<typeof parseArgs>): Promise<void> {
       const result = runInit({
         directory: args.initDirectory ?? ".",
         name: args.initName,
+        from: args.initFrom,
       });
       process.stdout.write(
         `Initialized '${result.productName}' at ${result.workspaceRoot}\n`,
       );
+      if (args.initFrom !== undefined) {
+        const sources = result.draftedFrom.length > 0 ? result.draftedFrom.join(", ") : "nothing to import";
+        process.stdout.write(`drafted product.pactia from: ${sources}\n`);
+        if (result.needsKernel) process.stdout.write(`next: pactia add kernel -C ${result.workspaceRoot}\n`);
+        process.stdout.write("review the draft: it is a starting point, not a contract\n");
+      }
       return;
     }
     case PactiaCommand.Add: {

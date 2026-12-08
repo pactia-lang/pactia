@@ -1,0 +1,5 @@
+---
+description: Style
+alwaysApply: true
+---
+> Prefer small, pure functions.

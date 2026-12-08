@@ -10,7 +10,7 @@ Package manager for Pactia workspaces. Resolves dependencies, vendors packages, 
 ## Commands
 
 ```bash
-pactia init [<dir>] [--name <ProductName>]
+pactia init [<dir>] [--name <ProductName>] [--from <repo-dir>]
 pactia add <@scope/name> [range] [-C <workspace-dir>]
 pactia install [-C <workspace-dir>]
 pactia update [<@scope/name>] [-C <workspace-dir>]
@@ -23,6 +23,15 @@ pactia publish --dry-run [-C <package-dir>]
 pactia outdated [-C <workspace-dir>] [--json]
 pactia clean [-C <workspace-dir>] [-o <output-dir>]
 ```
+
+## Start from an existing repo: `pactia init --from`
+
+`pactia init contract --from .` drafts `contract/product.pactia` from what the repository already has:
+
+- `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md` and `.cursor/rules/*.mdc` become `>` prose. Headings and code blocks become `//` comments. Files that `pactia render` wrote are skipped.
+- OpenAPI 3 and Swagger 2 files (`openapi.*`, `swagger.*`, `*.openapi.*`, up to four folders deep) become a `module api`: one service per OpenAPI tag, one `@api` per operation, `@entity` and `@enum` per schema, and `@@input` / `@@output` for `$ref` bodies.
+
+The draft is deterministic and uses no LLM. It is a starting point for review, not a contract. When it contains operations, run `pactia add kernel` before `pactia build`. `pactia check --openapi` against the same documents then reports no drift.
 
 ## Agent instructions: `pactia render`
 
