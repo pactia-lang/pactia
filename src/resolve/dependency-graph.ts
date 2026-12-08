@@ -54,7 +54,7 @@ export function buildLockDependencyGraph(
 
   return {
     workspaceName: workspace.name,
-    directDependencies: [...workspace.dependencies.keys()],
+    directDependencies: [...workspace.dependencies.keys(), ...workspace.paths.keys()],
     edges,
     versions,
   };

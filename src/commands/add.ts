@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { parsePactiaLock } from "@pactia/pactiac";
 import { normalizeCoordinate } from "../domain/package-coordinate.js";
 import { resolveWorkspaceLock } from "../resolve/lock-resolver.js";
-import { upsertDependency, parseWorkspaceToml } from "../resolve/workspace-toml.js";
+import { upsertDependency, upsertPathDependency, parseWorkspaceToml } from "../resolve/workspace-toml.js";
 import { ensureVendoredPackages, VendorError } from "../vendor/ensure-vendored.js";
 import { InstallWorkspaceError } from "./install-workspace.js";
 
@@ -11,6 +11,8 @@ export interface AddOptions {
   readonly workspaceRoot?: string;
   readonly coordinate: string;
   readonly range?: string;
+  /** Add a path dependency: a package folder in this repository, relative to the workspace. */
+  readonly path?: string;
 }
 
 export interface AddResult {
@@ -45,7 +47,11 @@ export async function runAdd(options: AddOptions): Promise<AddResult> {
     );
   }
   const source = readFileSync(tomlPath, "utf8");
-  writeFileSync(tomlPath, upsertDependency(source, coordinate, range), "utf8");
+  const edited = options.path !== undefined
+    ? upsertPathDependency(source, coordinate, options.path)
+    : upsertDependency(source, coordinate, range);
+  writeFileSync(tomlPath, edited, "utf8");
+  if (options.path !== undefined) range = `path ${options.path}`;
 
   const resolved = await resolveWorkspaceLock(workspaceRoot);
 
@@ -53,7 +59,7 @@ export async function runAdd(options: AddOptions): Promise<AddResult> {
   // later install cannot fall back to an older minor that lacks what was used.
   const locked = resolved.lock.packages.find((pkg) => pkg.name === coordinate);
   const pinned = locked ? caretRangeFor(locked.version) : undefined;
-  if (options.range === undefined && pinned !== undefined) {
+  if (options.range === undefined && options.path === undefined && pinned !== undefined) {
     range = pinned;
     writeFileSync(tomlPath, upsertDependency(readFileSync(tomlPath, "utf8"), coordinate, range), "utf8");
   }
@@ -65,7 +71,7 @@ export async function runAdd(options: AddOptions): Promise<AddResult> {
   if (existsSync(join(workspaceRoot, "pactia.lock"))) {
     const lock = parsePactiaLock(readFileSync(join(workspaceRoot, "pactia.lock"), "utf8"));
     for (const pkg of lock.packages) {
-      if (!toml.dependencies.has(pkg.name) && pkg.name !== coordinate) {
+      if (!toml.dependencies.has(pkg.name) && !toml.paths.has(pkg.name) && pkg.name !== coordinate) {
         transitiveDeps.push(pkg.name);
       }
     }

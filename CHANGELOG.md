@@ -8,6 +8,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- **Path dependencies**: `"@acme/house" = { path = "stack/house" }`, or `pactia add @acme/house --path stack/house`. The folder is copied fresh into `.pactia/packages/` on every add, install and build. Its lock entry follows the folder; it never enters the global cache. A fresh clone builds without unpublished packages.
+
+### Fixed
+
+- **The install script makes no GitHub API calls.** Anonymous API calls are rate-limited, and the action failed with HTTP 403 on shared CI runners. An explicit tag is used as given; `latest` follows the `releases/latest` redirect.
+- **`pactia add`, `update` and `remove` keep `pactia.toml` as written.** They rewrote the whole file and dropped comments and keys such as `kind`. Now only the dependency line changes.
+
+### Added
+
 - **`pactia init --from <repo>`** drafts `product.pactia` from existing agent instructions (prose) and OpenAPI 3 / Swagger 2 files (`@api`, `@entity`, `@enum`, `@@input`/`@@output`). Deterministic; files written by `pactia render` are skipped.
 
 ### Fixed

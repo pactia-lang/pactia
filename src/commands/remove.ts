@@ -81,7 +81,7 @@ export function runRemove(options: RemoveOptions): RemoveResult {
 
   // When all dependencies are removed, delete the lock entirely (P0 fix)
   const updatedToml = parseWorkspaceToml(readFileSync(tomlPath, "utf8"));
-  if (updatedToml.dependencies.size === 0) {
+  if (updatedToml.dependencies.size === 0 && updatedToml.paths.size === 0) {
     const lockPath = join(workspaceRoot, "pactia.lock");
     if (existsSync(lockPath)) {
       unlinkSync(lockPath);
