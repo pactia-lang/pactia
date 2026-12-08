@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-08
+
+### Fixed
+
+- **`pactia init --from` keeps quotes and backslashes** in drafted strings such as OpenAPI summaries, now that Pactia strings accept `\"` and `\\` escapes. They used to be deleted.
+
 ## [0.7.0] - 2026-12-08
 
 ### Added
@@ -139,7 +145,8 @@ Initial `pactia` release — `init`, `add`, `build`, lockfile vendoring, native 
 - `pactia.toml` + `pactia.lock` workspace manifests
 - Native binaries for Linux, macOS, and Windows (Bun compile, bundles pactiac)
 
-[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/pactia-lang/pactia/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/pactia-lang/pactia/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/pactia-lang/pactia/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/pactia-lang/pactia/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/pactia-lang/pactia/compare/v0.6.0...v0.6.1

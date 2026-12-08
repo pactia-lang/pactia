@@ -54,9 +54,9 @@ export function typeName(raw: string): string {
   return /^[A-Z]/.test(name) ? name : `T${name}`;
 }
 
-/** Strings go between double quotes, which Pactia cannot escape. */
+/** A one-line Pactia string literal: `\\` and `"` are escaped, whitespace runs collapse. */
 export function pactiaString(raw: string): string {
-  return `"${raw.replace(/["\\]/g, "").replace(/\s+/g, " ").trim()}"`;
+  return `"${raw.replace(/\s+/g, " ").trim().replace(/["\\]/g, (c) => `\\${c}`)}"`;
 }
 
 function refName(schema: unknown): string | undefined {
