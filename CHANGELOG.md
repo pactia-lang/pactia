@@ -8,6 +8,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- **`pactia mcp`**: a read-only stdio MCP server over the compiled IR. Tools: `get_product_rules`, `get_module_rules`, `get_service`, `find_api` (includes the guidance of the macros that shaped the operation) and `list_provenance`. The product recompiles per call.
 - **`pactia render`** writes agent instructions from the compiled IR:
   - Targets: `AGENTS.md`, `CLAUDE.md`, Cursor rules (`.cursor/rules/*.mdc`) and Copilot instructions (`.github/copilot-instructions.md`, plus path-scoped `.github/instructions/*.instructions.md`).
   - Modules whose folder exists get scoped files.

@@ -15,6 +15,7 @@ pactia add <@scope/name> [range] [-C <workspace-dir>]
 pactia install [-C <workspace-dir>]
 pactia update [<@scope/name>] [-C <workspace-dir>]
 pactia render [--target agents|claude|cursor|copilot|all] [-C <workspace-dir>] [-o <out-dir>] [--check]
+pactia mcp [-C <workspace-dir>]
 pactia build [-C <workspace-dir>] [-o <output-dir>] [--no-bundle-context] [--json|--format json]
 pactia why <@scope/name> [-C <workspace-dir>] [--json]
 pactia publish --dry-run [-C <package-dir>]
@@ -37,6 +38,24 @@ pactia clean [-C <workspace-dir>] [-o <output-dir>]
 - When a module's folder (e.g. `modules/orders/`) exists under that directory, the module's rules go to a scoped file instead of the root one: `modules/orders/AGENTS.md`, `.cursor/rules/pactia-orders.mdc` with `globs`, or `.github/instructions/pactia-orders.instructions.md` with `applyTo`.
 - Output depends only on the compiled IR: same sources, same bytes, no timestamps. Facts render in source order and name their origin, for example *(from #list)*.
 - `pactia render --check` writes nothing and exits 1 if any file is missing or stale. Run it in CI or a pre-commit hook.
+
+## MCP server: `pactia mcp`
+
+`pactia mcp` serves the compiled product over stdio as a read-only [MCP](https://modelcontextprotocol.io) server. Any MCP client can ask for exactly the rules it needs:
+
+| Tool | Returns |
+| --- | --- |
+| `get_product_rules` | Product-wide rules and guidance, plus the module list |
+| `get_module_rules` | One module: its facts, data model and every service |
+| `get_service` | One service: access, operations, macros, tests |
+| `find_api` | Operations matching an id, a path or `METHOD /path`, with the guidance of the macros that shaped them |
+| `list_provenance` | Facts by label: `Pactia`, `MACRO`, `GUIDANCE`, `PACKAGE` |
+
+The product is recompiled for each call, so answers follow edits to the `.pactia` sources. Example client configuration:
+
+```json
+{ "mcpServers": { "pactia": { "command": "pactia", "args": ["mcp", "-C", "/path/to/workspace"] } } }
+```
 
 `pactia add` and `pactia update` resolve semver ranges and write `pactia.lock`; without an explicit range, `add` pins `^major.minor` of the version it resolved. `pactia install` and `pactia build` use the lock only (pinned versions, digest verify). `pactia why` explains a locked dependency chain. `pactia publish --dry-run` checks a package tree before you tag. `pactia outdated` compares lock versions against available git tags. `pactia clean` removes `.pactia/packages/` and build output.
 

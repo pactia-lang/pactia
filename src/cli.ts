@@ -18,7 +18,10 @@ import { runList } from "./commands/list.js";
 import { OutputFormat } from "./io/write-output.js";
 import { runInfo } from "./commands/info.js";
 import { runVendor } from "./commands/vendor.js";
-import { parseRenderTargets, runRender } from "./commands/render.js";
+import { compileProduct, parseRenderTargets, runRender } from "./commands/render.js";
+import { serveStdio } from "./mcp/server.js";
+import { findWorkspaceRoot } from "./workspace/find-workspace.js";
+import { resolve } from "node:path";
 
 function cliVersion(): string {
   const envVersion = process.env["PACTIA_VERSION"];
@@ -175,6 +178,11 @@ async function runCommand(args: ReturnType<typeof parseArgs>): Promise<void> {
         }
         process.stdout.write(`Finished \`${args.command}\` at ${build.outputDir}\n`);
       }
+      return;
+    }
+    case PactiaCommand.Mcp: {
+      const root = args.workspaceRoot ? resolve(args.workspaceRoot) : findWorkspaceRoot();
+      await serveStdio({ version: cliVersion(), loadProduct: () => compileProduct(root, args.offline) });
       return;
     }
     case PactiaCommand.Render: {
